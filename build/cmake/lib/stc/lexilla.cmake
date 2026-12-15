@@ -63,6 +63,7 @@ wx_add_builtin_library(wxlexilla
     ${LEXILLA_SRC_DIR}/lexers/LexFortran.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexGAP.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexGDScript.cxx
+    ${LEXILLA_SRC_DIR}/lexers/LexGroovy.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexGui4Cli.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexHTML.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexHaskell.cxx
@@ -71,6 +72,7 @@ wx_add_builtin_library(wxlexilla
     ${LEXILLA_SRC_DIR}/lexers/LexIndent.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexInno.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexJSON.cxx
+    ${LEXILLA_SRC_DIR}/lexers/LexJavaScript.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexJulia.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexKVIrc.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexKix.cxx
