@@ -1164,7 +1164,7 @@ int wxAuiGenericTabArt::DrawPageTab(
                                  wxAuiNotebookPage& page,
                                  const wxRect& in_rect)
 {
-    wxCoord normal_texty;
+    wxCoord normal_textx, normal_texty;
     wxCoord selected_textx, selected_texty;
     wxCoord textx, texty;
 
@@ -1177,7 +1177,7 @@ int wxAuiGenericTabArt::DrawPageTab(
     dc.GetTextExtent(caption, &selected_textx, &selected_texty);
 
     dc.SetFont(m_normalFont);
-    dc.GetTextExtent(caption, nullptr, &normal_texty);
+    dc.GetTextExtent(caption, &normal_textx, &normal_texty);
 
     // Check if we need whole-tab rotation
     bool useRotation = false;
