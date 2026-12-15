@@ -3152,34 +3152,34 @@
 #define wxSTC_JS_COMMENTTAGXML 7
 #define wxSTC_JS_TASKMARKER 8
 #define wxSTC_JS_NUMBER 9
-#define wxSTC_JSX_OTHER 11
-#define wxSTC_JSX_TEXT 12
-#define wxSTC_JS_TEMPLATELITERAL 13
-#define wxSTC_JS_REGEX 14
-#define wxSTC_JS_STRING_SQ 15
-#define wxSTC_JS_STRING_DQ 16
-#define wxSTC_JSX_STRING_SQ 17
-#define wxSTC_JSX_STRING_DQ 18
-#define wxSTC_JS_ESCAPECHAR 19
-#define wxSTC_JS_OPERATOR_PF 20
-#define wxSTC_JS_OPERATOR 21
-#define wxSTC_JS_OPERATOR2 22
-#define wxSTC_JS_IDENTIFIER 23
-#define wxSTC_JSX_TAG 24
-#define wxSTC_JSX_ATTRIBUTE 25
-#define wxSTC_JSX_ATTRIBUTE_AT 26
-#define wxSTC_JS_DECORATOR 27
-#define wxSTC_JS_FUNCTION_DEFINITION 28
-#define wxSTC_JS_FUNCTION 29
-#define wxSTC_JS_WORD 30
-#define wxSTC_JS_WORD2 31
-#define wxSTC_JS_DIRECTIVE 40
-#define wxSTC_JS_CLASS 41
-#define wxSTC_JS_INTERFACE 42
-#define wxSTC_JS_ENUM 43
-#define wxSTC_JS_CONSTANT 44
-#define wxSTC_JS_KEY 45
-#define wxSTC_JS_LABEL 46
+#define wxSTC_JSX_OTHER 10
+#define wxSTC_JSX_TEXT 11
+#define wxSTC_JS_TEMPLATELITERAL 12
+#define wxSTC_JS_REGEX 13
+#define wxSTC_JS_STRING_SQ 14
+#define wxSTC_JS_STRING_DQ 15
+#define wxSTC_JSX_STRING_SQ 16
+#define wxSTC_JSX_STRING_DQ 17
+#define wxSTC_JS_ESCAPECHAR 18
+#define wxSTC_JS_OPERATOR_PF 19
+#define wxSTC_JS_OPERATOR 20
+#define wxSTC_JS_OPERATOR2 21
+#define wxSTC_JS_IDENTIFIER 22
+#define wxSTC_JSX_TAG 23
+#define wxSTC_JSX_ATTRIBUTE 24
+#define wxSTC_JSX_ATTRIBUTE_AT 25
+#define wxSTC_JS_DECORATOR 26
+#define wxSTC_JS_FUNCTION_DEFINITION 27
+#define wxSTC_JS_FUNCTION 28
+#define wxSTC_JS_WORD 29
+#define wxSTC_JS_WORD2 30
+#define wxSTC_JS_DIRECTIVE 31
+#define wxSTC_JS_CLASS 32
+#define wxSTC_JS_INTERFACE 33
+#define wxSTC_JS_ENUM 34
+#define wxSTC_JS_CONSTANT 35
+#define wxSTC_JS_KEY 36
+#define wxSTC_JS_LABEL 37
 
 /// Lexical states for SCLEX_GROOVY
 #define wxSTC_GROOVY_DEFAULT 0
@@ -3214,9 +3214,12 @@
 #define wxSTC_GROOVY_TRAIT 29
 #define wxSTC_GROOVY_ENUM 30
 #define wxSTC_GROOVY_CONSTANT 31
-#define wxSTC_GROOVY_FUNCTION 40
-#define wxSTC_GROOVY_FUNCTION_DEFINITION 41
-#define wxSTC_GROOVY_LABEL 42
+#define wxSTC_GROOVY_FUNCTION 32
+#define wxSTC_GROOVY_FUNCTION_DEFINITION 33
+#define wxSTC_GROOVY_LABEL 34
+
+/// Lexical states for SCLEX_JAVASCRIPT
+/// Lexical states for SCLEX_GROOVY
 #define wxSTC_SWIFT_IDENTIFIER_BT 30
 #define wxSTC_SWIFT_KEY 31
 
