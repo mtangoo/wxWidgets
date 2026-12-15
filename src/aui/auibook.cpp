@@ -2,7 +2,7 @@
 // Name:        src/aui/auibook.cpp
 // Purpose:     wxaui: wx advanced user interface - notebook
 // Author:      Benjamin I. Williams
-// Modified by: Jens Lody
+// Modified by:
 // Created:     2006-06-28
 // Copyright:   (C) Copyright 2006, Kirix Corporation, All Rights Reserved
 // Licence:     wxWindows Library Licence, Version 3.1
@@ -169,7 +169,7 @@ private:
 wxAuiTabContainer::wxAuiTabContainer()
 {
     m_tabOffset = 0;
-    m_flags = 0;
+    m_flags = wxAUI_NB_TOP;
     m_art = new wxAuiDefaultTabArt;
 
     AddButton(wxAUI_BUTTON_LEFT, wxLEFT);
@@ -214,14 +214,21 @@ void wxAuiTabContainer::SetFlags(unsigned int flags)
         AddButton(wxAUI_BUTTON_RIGHT, wxRIGHT);
     }
 
-    if (flags & wxAUI_NB_WINDOWLIST_BUTTON)
+    if (flags & (wxAUI_NB_LEFT | wxAUI_NB_RIGHT))
     {
-        AddButton(wxAUI_BUTTON_WINDOWLIST, wxRIGHT);
+        // LEFT/RIGHT: WINDOWLIST (grip) is the last item
+        if (flags & wxAUI_NB_CLOSE_BUTTON)
+            AddButton(wxAUI_BUTTON_CLOSE, wxRIGHT);
+        if (flags & wxAUI_NB_WINDOWLIST_BUTTON)
+            AddButton(wxAUI_BUTTON_WINDOWLIST, wxRIGHT);
     }
-
-    if (flags & wxAUI_NB_CLOSE_BUTTON)
+    else
     {
-        AddButton(wxAUI_BUTTON_CLOSE, wxRIGHT);
+        // TOP/BOTTOM: original order (CLOSE rightmost)
+        if (flags & wxAUI_NB_WINDOWLIST_BUTTON)
+            AddButton(wxAUI_BUTTON_WINDOWLIST, wxRIGHT);
+        if (flags & wxAUI_NB_CLOSE_BUTTON)
+            AddButton(wxAUI_BUTTON_CLOSE, wxRIGHT);
     }
 
     // Also synchronize the tabs buttons with the new settings if any of the
@@ -739,6 +746,8 @@ void wxAuiTabContainer::RenderButtons(wxDC& dc, wxWindow* wnd,
 
         if (i+1 < page_count)
             total_width += x_extent;
+        else if (!IsVertical())
+            total_width += size.y;
         else
             total_width += size.x;
 
@@ -746,12 +755,16 @@ void wxAuiTabContainer::RenderButtons(wxDC& dc, wxWindow* wnd,
         {
             if (i+1 < page_count)
                 visible_width += x_extent;
+            else if (!IsVertical())
+                visible_width += size.y;
             else
                 visible_width += size.x;
         }
     }
 
-    const int availableWidth = GetAvailableForTabs(m_rect, dc, wnd);
+    const int availableWidth = IsVertical()
+        ? GetAvailableForTabs(wxRect(0, 0, m_rect.GetHeight(), m_rect.GetWidth()), dc, wnd)
+        : GetAvailableForTabs(m_rect, dc, wnd);
 
     if (total_width > availableWidth || m_tabOffset != 0)
     {
@@ -797,7 +810,7 @@ void wxAuiTabContainer::RenderButtons(wxDC& dc, wxWindow* wnd,
             for ( const auto& b : m_buttons )
                 button_width += b.rect.GetWidth();
 
-            if (visible_width < m_rect.GetWidth() - button_width)
+            if (visible_width < (!IsVertical() ? m_rect.GetHeight() : m_rect.GetWidth()) - button_width)
                 button.curState |= wxAUI_BUTTON_STATE_DISABLED;
             else
                 button.curState &= ~wxAUI_BUTTON_STATE_DISABLED;
@@ -828,31 +841,47 @@ void wxAuiTabContainer::RenderButtons(wxDC& dc, wxWindow* wnd,
         }
     }
 
-    right_buttons_width = 0;
-
     // draw the buttons on the right side
+    int offset = !IsVertical() ? (m_rect.y + m_rect.height) : (m_rect.x + m_rect.width);
     for (i = 0; i < button_count; ++i)
     {
         wxAuiTabContainerButton& button = m_buttons.at(button_count - i - 1);
 
-        if (button.location != wxRIGHT)
+        if (button.location != wxRIGHT && button.location != wxDOWN)
             continue;
         if (button.curState & wxAUI_BUTTON_STATE_HIDDEN)
             continue;
 
         wxRect button_rect = m_rect;
-        button_rect.SetY(1);
-        button_rect.SetWidth(m_rect.width - right_buttons_width);
+        if (!IsVertical())
+        {
+            button_rect.SetX(1);
+            button_rect.SetHeight(offset);
+        }
+        else
+        {
+            button_rect.SetY(1);
+            button_rect.SetWidth(offset);
+        }
 
         m_art->DrawButton(dc,
                           wnd,
                           button_rect,
                           button.id,
                           button.curState,
-                          wxRIGHT,
+                          button.location,
                           &button.rect);
 
-        right_buttons_width += button.rect.GetWidth();
+        if (!IsVertical())
+        {
+            offset -= button.rect.GetHeight();
+            right_buttons_width += button.rect.GetHeight();
+        }
+        else
+        {
+            offset -= button.rect.GetWidth();
+            right_buttons_width += button.rect.GetWidth();
+        }
     }
 
 
@@ -860,7 +889,7 @@ void wxAuiTabContainer::RenderButtons(wxDC& dc, wxWindow* wnd,
     left_buttons_width = 0;
 
     // draw the buttons on the left side
-
+    offset = 0;
     for (i = 0; i < button_count; ++i)
     {
         wxAuiTabContainerButton& button = m_buttons.at(button_count - i - 1);
@@ -870,17 +899,30 @@ void wxAuiTabContainer::RenderButtons(wxDC& dc, wxWindow* wnd,
         if (button.curState & wxAUI_BUTTON_STATE_HIDDEN)
             continue;
 
-        wxRect button_rect(left_buttons_width, 1, 1000, m_rect.height);
+        wxRect button_rect;
+        if (!IsVertical())
+            button_rect = wxRect(1, offset, m_rect.width, 1000);
+        else
+            button_rect = wxRect(offset, 1, 1000, m_rect.height);
 
         m_art->DrawButton(dc,
                           wnd,
                           button_rect,
                           button.id,
                           button.curState,
-                          wxLEFT,
+                          button.location,
                           &button.rect);
 
-        left_buttons_width += button.rect.GetWidth();
+        if (!IsVertical())
+        {
+            offset += button.rect.GetHeight();
+            left_buttons_width += button.rect.GetHeight();
+        }
+        else
+        {
+            offset += button.rect.GetWidth();
+            left_buttons_width += button.rect.GetWidth();
+        }
     }
 
     if (left_buttons_width == 0)
@@ -933,7 +975,10 @@ void wxAuiTabContainer::Render(wxDC* pdc, wxWindow* wnd)
     wxRect active_rect;
 
     wxRect rect = m_rect;
-    rect.y = 0;
+    if (!IsVertical())
+        rect.x = 0;
+    else
+        rect.y = 0;
 
     if (IsFlagSet(wxAUI_NB_MULTILINE) && page_count)
     {
@@ -943,15 +988,25 @@ void wxAuiTabContainer::Render(wxDC* pdc, wxWindow* wnd)
 
         const auto size = m_art->GetPageTabSize(dc, wnd, page);
 
-        rect.height = size.y;
+        if (!IsVertical())
+            rect.width = size.y;
+        else
+            rect.height = size.y;
     }
     else
     {
-        rect.height = m_tabRowHeight;
+        if (!IsVertical())
+            rect.width = m_tabRowHeight;
+        else
+            rect.height = m_tabRowHeight;
     }
 
     // Note that this must be consistent with GetAvailableForTabs().
-    const int rightBorder = m_rect.width - right_buttons_width - wnd->FromDIP(wxAUI_BUTTONS_BORDER);
+    int rightBorder;
+    if (!IsVertical())
+        rightBorder = m_rect.height - right_buttons_width - wnd->FromDIP(wxAUI_BUTTONS_BORDER);
+    else
+        rightBorder = m_rect.width - right_buttons_width - wnd->FromDIP(wxAUI_BUTTONS_BORDER);
 
     for (i = m_tabOffset; i < page_count; ++i)
     {
@@ -968,8 +1023,16 @@ void wxAuiTabContainer::Render(wxDC* pdc, wxWindow* wnd)
             break;
         }
 
-        rect.x = offset;
-        rect.width = rightBorder - offset;
+        if (!IsVertical())
+        {
+            rect.y = offset;
+            rect.height = rightBorder - offset;
+        }
+        else
+        {
+            rect.x = offset;
+            rect.width = rightBorder - offset;
+        }
 
         offset += m_art->DrawPageTab(dc, wnd, page, rect);
 
@@ -984,12 +1047,15 @@ void wxAuiTabContainer::Render(wxDC* pdc, wxWindow* wnd)
         {
             offset = left_buttons_width;
 
-            rect.y += rect.height;
+            if (!IsVertical())
+                rect.x += rect.width;
+            else
+                rect.y += rect.height;
         }
     }
 
 
-    // make sure to deactivate buttons which are off the screen to the right
+    // make sure to deactivate buttons which are off the screen 
     for (++i; i < m_pages.GetCount(); ++i)
     {
         for (auto& button : m_pages[i].buttons)
@@ -1045,18 +1111,26 @@ bool wxAuiTabContainer::IsTabVisible(int tabPage, int tabOffset, wxReadOnlyDC* d
     int right_buttons_width = 0;
 
     // calculate size of the buttons on the right side
-    int offset = m_rect.x + m_rect.width;
+    int offset = !IsVertical() ? (m_rect.y + m_rect.height) : (m_rect.x + m_rect.width);
     for (i = 0; i < button_count; ++i)
     {
         wxAuiTabContainerButton& button = m_buttons.at(button_count - i - 1);
 
-        if (button.location != wxRIGHT)
+        if (button.location != wxRIGHT && button.location != wxDOWN)
             continue;
         if (button.curState & wxAUI_BUTTON_STATE_HIDDEN)
             continue;
 
-        offset -= button.rect.GetWidth();
-        right_buttons_width += button.rect.GetWidth();
+        if (!IsVertical())
+        {
+            offset -= button.rect.GetHeight();
+            right_buttons_width += button.rect.GetHeight();
+        }
+        else
+        {
+            offset -= button.rect.GetWidth();
+            right_buttons_width += button.rect.GetWidth();
+        }
     }
 
     offset = 0;
@@ -1071,8 +1145,16 @@ bool wxAuiTabContainer::IsTabVisible(int tabPage, int tabOffset, wxReadOnlyDC* d
         if (button.curState & wxAUI_BUTTON_STATE_HIDDEN)
             continue;
 
-        offset += button.rect.GetWidth();
-        left_buttons_width += button.rect.GetWidth();
+        if (!IsVertical())
+        {
+            offset += button.rect.GetHeight();
+            left_buttons_width += button.rect.GetHeight();
+        }
+        else
+        {
+            offset += button.rect.GetWidth();
+            left_buttons_width += button.rect.GetWidth();
+        }
     }
 
     offset = left_buttons_width;
@@ -1087,10 +1169,22 @@ bool wxAuiTabContainer::IsTabVisible(int tabPage, int tabOffset, wxReadOnlyDC* d
     {
         wxAuiNotebookPage& page = m_pages.Item(i);
 
-        rect.width = m_rect.width - right_buttons_width - offset - wnd->FromDIP(wxAUI_BUTTONS_BORDER);
+        if (!IsVertical())
+        {
+            rect.y = offset;
+            rect.height = m_rect.height - right_buttons_width - offset - wnd->FromDIP(wxAUI_BUTTONS_BORDER);
 
-        if (rect.width <= 0)
-            return false; // haven't found the tab, and we've run out of space, so return false
+            if (rect.height <= 0)
+                return false; // haven't found the tab, and we've run out of space, so return false
+        }
+        else
+        {
+            rect.x = offset;
+            rect.width = m_rect.width - right_buttons_width - offset - wnd->FromDIP(wxAUI_BUTTONS_BORDER);
+
+            if (rect.width <= 0)
+                return false; // haven't found the tab, and we've run out of space, so return false
+        }
 
         UpdateButtonsState(page);
 
@@ -1103,10 +1197,20 @@ bool wxAuiTabContainer::IsTabVisible(int tabPage, int tabOffset, wxReadOnlyDC* d
         {
             // If not all of the tab is visible, and supposing there's space to display it all,
             // we could do better so we return false.
-            if (((m_rect.width - right_buttons_width - offset - wnd->FromDIP(wxAUI_BUTTONS_BORDER)) <= 0) && ((m_rect.width - right_buttons_width - left_buttons_width) > x_extent))
-                return false;
+            if (!IsVertical())
+            {
+                if (((m_rect.height - right_buttons_width - offset - wnd->FromDIP(wxAUI_BUTTONS_BORDER)) <= 0) && ((m_rect.height - right_buttons_width - left_buttons_width) > x_extent))
+                    return false;
+                else
+                    return true;
+            }
             else
-                return true;
+            {
+                if (((m_rect.width - right_buttons_width - offset - wnd->FromDIP(wxAUI_BUTTONS_BORDER)) <= 0) && ((m_rect.width - right_buttons_width - left_buttons_width) > x_extent))
+                    return false;
+                else
+                    return true;
+            }
         }
     }
 
@@ -1368,13 +1472,21 @@ void wxAuiTabCtrl::DoApplyRect(const wxRect& rect, int tabCtrlHeight)
                 rect.width, tabCtrlHeight);
         SetRect(wxRect(0, 0, rect.width, tabCtrlHeight));
     }
-    else //TODO: if (IsFlagSet(wxAUI_NB_TOP))
+    else if (IsFlagSet(wxAUI_NB_LEFT))
+    {
+        SetSize(rect.x, rect.y, tabCtrlHeight, rect.height);
+        SetRect(wxRect(0, 0, tabCtrlHeight, rect.height));
+    }
+    else if (IsFlagSet(wxAUI_NB_RIGHT))
+    {
+        SetSize(rect.x + rect.width - tabCtrlHeight, rect.y, tabCtrlHeight, rect.height);
+        SetRect(wxRect(0, 0, tabCtrlHeight, rect.height));
+    }
+    else //if (IsFlagSet(wxAUI_NB_TOP))
     {
         SetSize(rect.x, rect.y, rect.width, tabCtrlHeight);
         SetRect(wxRect(0, 0, rect.width, tabCtrlHeight));
     }
-    // TODO: else if (IsFlagSet(wxAUI_NB_LEFT)){}
-    // TODO: else if (IsFlagSet(wxAUI_NB_RIGHT)){}
 
     Refresh();
     Update();
@@ -1973,37 +2085,42 @@ public:
 
         for ( auto& page : pages )
         {
-            int border_space = m_tabs->GetArtProvider()->GetAdditionalBorderSpace(page.window);
-
-            int height = m_rect.height - m_tab_rect.height - border_space;
-            if ( height < 0 )
+            int height, width;
+            if (m_tabs->IsFlagSet(wxAUI_NB_LEFT) || m_tabs->IsFlagSet(wxAUI_NB_RIGHT))
             {
-                // avoid passing negative height to wxWindow::SetSize(), this
-                // results in assert failures/GTK+ warnings
-                height = 0;
+                width = m_rect.width - m_tab_rect.width;
+                height = m_rect.height;
+                if (width < 0)
+                    width = 0;
             }
-            int width = m_rect.width - 2 * border_space;
-            if (width < 0)
-                width = 0;
+            else
+            {
+                width = m_rect.width;
+                height = m_rect.height - m_tab_rect.height;
+                if (height < 0)
+                    height = 0;
+            }
 
             if (m_tabs->IsFlagSet(wxAUI_NB_BOTTOM))
             {
-                page.window->SetSize(m_rect.x + border_space,
-                                     m_rect.y + border_space,
-                                     width,
-                                     height);
+                page.window->SetSize(m_rect.x, m_rect.y, width, height);
             }
-            else //TODO: if (IsFlagSet(wxAUI_NB_TOP))
+            else if (m_tabs->IsFlagSet(wxAUI_NB_LEFT))
             {
-                page.window->SetSize(m_rect.x + border_space,
-                                     m_rect.y + m_tab_rect.height,
-                                     width,
-                                     height);
+                page.window->SetSize(m_rect.x + m_tab_rect.width, m_rect.y, width, height);
             }
-            // TODO: else if (IsFlagSet(wxAUI_NB_LEFT)){}
-            // TODO: else if (IsFlagSet(wxAUI_NB_RIGHT)){}
-        }
+            else if (m_tabs->IsFlagSet(wxAUI_NB_RIGHT))
+            {
+                page.window->SetSize(m_rect.x, m_rect.y, width, height);
+            }
+            else //if (IsFlagSet(wxAUI_NB_TOP))
+            {
+                page.window->SetSize(m_rect.x, m_rect.y + m_tab_rect.height, width, height);
+            }
+
     }
+    // close DoSizing
+}
 
 protected:
     void DoGetSize(int* x, int* y) const override
@@ -2145,6 +2262,10 @@ void wxAuiNotebook::InitNotebook(long style)
     m_curPage = wxNOT_FOUND;
     m_tabIdCounter = wxAuiBaseTabCtrlId;
     m_dummyWnd = nullptr;
+
+    if ((style & wxBK_ALIGN_MASK) == wxBK_DEFAULT)
+        style |= wxAUI_NB_TOP;
+
     m_flags = (unsigned int)style;
     m_tabCtrlHeight = FromDIP(20);
 
@@ -2331,6 +2452,9 @@ wxAuiTabArt* wxAuiNotebook::GetArtProvider() const
 void wxAuiNotebook::SetWindowStyleFlag(long style)
 {
     wxControl::SetWindowStyleFlag(style);
+
+    if ((style & wxBK_ALIGN_MASK) == wxBK_DEFAULT)
+        style |= wxAUI_NB_TOP;
 
     m_flags = (unsigned int)style;
 
