@@ -37,8 +37,8 @@ class wxAuiTabFrame;
 enum wxAuiNotebookOption
 {
     wxAUI_NB_TOP                 = 1 << 0,
-    wxAUI_NB_LEFT                = 1 << 1,  // not implemented yet
-    wxAUI_NB_RIGHT               = 1 << 2,  // not implemented yet
+    wxAUI_NB_LEFT                = 1 << 1,
+    wxAUI_NB_RIGHT               = 1 << 2,
     wxAUI_NB_BOTTOM              = 1 << 3,
     wxAUI_NB_TAB_SPLIT           = 1 << 4,
     wxAUI_NB_TAB_MOVE            = 1 << 5,
@@ -244,6 +244,17 @@ public:
 
     // Make the tab visible if it wasn't already
     void MakeTabVisible(int tabPage, wxWindow* win);
+
+    // returns true if we have wxAUI_NB_TOP or wxAUI_NB_BOTTOM style
+    bool IsVertical() const
+    {
+        // LEFT/RIGHT take priority over TOP/BOTTOM (e.g. when
+        // wxAUI_NB_DEFAULT_STYLE which includes wxAUI_NB_TOP is combined
+        // with wxAUI_NB_LEFT).
+        if ( m_flags & ( wxAUI_NB_LEFT | wxAUI_NB_RIGHT ) )
+            return false;
+        return ( m_flags & ( wxAUI_NB_BOTTOM | wxAUI_NB_TOP ) ) != 0;
+    }
 
     // Internal, don't use.
     void RemoveAll();

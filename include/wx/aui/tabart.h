@@ -390,6 +390,9 @@ public:
     // Provide opportunity for subclasses to recalculate colours
     virtual void UpdateColoursFromSystem() override;
 
+    // returns true if we have wxAUI_NB_TOP or wxAUI_NB_BOTTOM style
+    bool IsVertical() const;
+
 protected:
 
     wxColour m_baseColour;
@@ -451,6 +454,9 @@ public:
     int GetBestTabCtrlSize(wxWindow* wnd,
                  const wxAuiNotebookPageArray& pages,
                  const wxSize& requiredBmpSize) override;
+
+    // returns true if we have top or bottom tab style (vertical layout)
+    bool IsVertical() const;
 
 protected:
 
