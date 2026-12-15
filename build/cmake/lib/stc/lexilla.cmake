@@ -74,6 +74,7 @@ wx_add_builtin_library(wxlexilla
     ${LEXILLA_SRC_DIR}/lexers/LexJulia.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexKVIrc.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexKix.cxx
+    ${LEXILLA_SRC_DIR}/lexers/LexKotlin.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexLaTeX.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexLisp.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexLout.cxx
@@ -119,6 +120,7 @@ wx_add_builtin_library(wxlexilla
     ${LEXILLA_SRC_DIR}/lexers/LexSML.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexSQL.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexSTTXT.cxx
+    ${LEXILLA_SRC_DIR}/lexers/LexSwift.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexScriptol.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexSmalltalk.cxx
     ${LEXILLA_SRC_DIR}/lexers/LexSorcus.cxx
